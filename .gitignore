@@ -174,3 +174,12 @@ weights/
 
 # slop-detector: governance config (contains codebase complexity surface — keep private)
 .slopconfig.yaml
+
+# Research material (kept locally, not part of the code repo)
+research-papers/
+colab-notebooks/
+docs/
+
+# Local-only tooling / scratch
+.claude/settings.local.json
+rt_test.txt

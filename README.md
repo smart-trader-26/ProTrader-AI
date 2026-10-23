@@ -85,9 +85,9 @@ OOS). Measured walk-forward on 54 NSE names over 2018–2026 (91,471 train rows,
 Per-year OOS precision vs. base rate: 2022 `61.6 / 54.0` · 2023 `68.3 / 65.3` ·
 2024 `53.3 / 55.7` (below base) · 2025 `69.0 / 58.2` · 2026 `54.5 / 47.1`.
 
-The shipped model lives at `models/saved/directional_signal.pkl` with its
-walk-forward stats baked in; retrain monthly with
-`DirectionalSignal(horizon=30).train(years=8)`.
+The trained model is saved to `models/saved/directional_signal.pkl` with its
+walk-forward stats baked in (model artifacts are git-ignored, so train it once after
+cloning); retrain monthly with `DirectionalSignal(horizon=30).train(years=8)`.
 
 > **The honesty contract:** the "expected hit-rate" shown in the UI is the measured
 > OOS precision of the fired bucket. If the model isn't trained, the signal returns a
@@ -175,8 +175,8 @@ tracing) — all gated so the app runs free-tier and DB-less locally.
         ┌────────────────────────────────────────────────────────────┐
         │  FastAPI  (api/main.py)                                      │
         │  routers: stocks · sentiment · analysis · predict · backtest │
-        │           jobs · accuracy · models · ws · auth · watchlists  │
-        │           · alerts · health                                  │
+        │           swing · trade · jobs · accuracy · models · ws ·    │
+        │           auth · watchlists · alerts · health                │
         └───────────────┬───────────────────────────┬─────────────────┘
                         │                            │
                         ▼                            ▼
@@ -228,7 +228,7 @@ Hard invariants the backend inherits:
 finance/
 ├── api/                        # FastAPI backend (primary surface)
 │   ├── main.py                 # app factory, CORS, middleware, router wiring
-│   ├── routers/                # stocks, sentiment, analysis, predict, backtest,
+│   ├── routers/                # stocks, sentiment, analysis, predict, backtest, swing, trade,
 │   │                           #   jobs, accuracy, models, ws, auth, watchlists, alerts, health
 │   ├── observability/          # structlog, Sentry, OTLP tracing, request-id middleware
 │   ├── auth.py · deps.py · jobs.py · rate_limit.py
@@ -241,6 +241,7 @@ finance/
 │   ├── prediction_service.py · backtest_service.py · sentiment_service.py
 │   ├── paper_trade_service.py · ledger_service.py · ledger_backfill.py
 │   ├── technicals_service.py · pattern_service.py · stock_service.py
+│   ├── swing_scan_service.py · trade_proposal_service.py · broker_service.py
 │   ├── v2_ensemble_service.py · llm_sentiment_alpha.py · live_monitor.py
 │
 ├── schemas/                    # Pydantic DTOs (prediction, backtest, sentiment, ledger, …)
@@ -253,12 +254,12 @@ finance/
 │   ├── cross_sectional_trainer.py · portfolio_constructor.py · signal_combiner.py
 │   ├── visual_analyst.py · backtester.py · optimizer.py · registry.py
 │   ├── nse_costs.py · transaction_costs.py · alpha_signals.py
-│   └── saved/                  # persisted artifacts (directional_signal.pkl, cross_sectional_*)
+│   └── saved/                  # persisted artifacts, git-ignored (directional_signal.pkl, cross_sectional_*)
 │
 ├── data/                       # data sources (yfinance, FII/DII, VIX, sentiment, options, intraday, upstox, macro)
 │   └── ledger/                 # local SQLite ledger + LLM sentiment cache
 │
-├── db/                         # Supabase client + RLS schema + SQLite ledger + alerts
+├── db/                         # Supabase client + RLS schema (sql/) + Postgres ledger adapter + alerts
 ├── workers/                    # Celery app, beat schedule, tasks, tick publisher/broker
 ├── ui/                         # Streamlit-only: charts.py, ai_analysis.py
 ├── utils/                      # technical_indicators, risk_manager, roboflow_client
@@ -266,7 +267,6 @@ finance/
 ├── scripts/                    # run_paper_trade, promote_model, populate_instruments
 ├── models-registry/            # versioned model registry (active.json + v1/) — see its README
 ├── tests/                      # pytest suite: api/ services/ models/ schemas/ data/ workers/ scripts/
-├── docs/figures/               # research-paper figures + app screenshots
 │
 ├── app.py                      # Streamlit app (secondary surface)
 ├── run.bat                     # dev launcher (backend :8000 + frontend :3000)
@@ -442,4 +442,4 @@ Backtesting: custom vectorized engine with NSE transaction-cost model.
 
 ---
 
-**Version:** 0.2.x (API) · **Architecture:** Next.js + FastAPI (primary) + Streamlit (secondary) · **Last updated:** June 2026
+**Version:** 0.2.x (API) · **Architecture:** Next.js + FastAPI (primary) + Streamlit (secondary) · **Last updated:** October 2026
