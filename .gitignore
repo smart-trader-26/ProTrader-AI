@@ -183,3 +183,6 @@ docs/
 # Local-only tooling / scratch
 .claude/settings.local.json
 rt_test.txt
+
+# Playwright MCP browser session output (downloads, logs, snapshots)
+.playwright-mcp/
